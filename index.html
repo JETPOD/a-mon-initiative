@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12343b">
+  <meta name="description" content="Serious game pour infirmiers : 12 situations pour trier ce que vous pouvez faire de votre propre initiative en hygiène hospitalière (isolement, C. difficile, sondes, cathéters, BHRe, gale, tuberculose), selon le cadre infirmier 2026.">
+  <title>À mon initiative | Rôle propre infirmier et prévention des infections</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=zodiak@400,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Mesure d'audience Plausible, sans cookie ni identifiant persistant.
+       Chargée uniquement sur le site public GitHub Pages. -->
+  <script src="analytics.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)};
+    plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init({outboundLinks:false,fileDownloads:false,formSubmissions:false,transformRequest:window.amiAnalytics.transformRequest});
+    if(location.hostname==="jetpod.github.io"&&location.pathname.startsWith("/a-mon-initiative/")){
+      const s=document.createElement("script");s.async=true;s.src="https://plausible.io/js/pa-tStNr5ifi5Ciowo1JXWCY.js";document.head.appendChild(s);
+    }
+  </script>
+  <script src="data.js" defer></script>
+  <script src="attestation.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="header">
+  <a class="brand" href="#" id="brand" aria-label="À mon initiative, accueil">
+    <svg aria-hidden="true" viewBox="0 0 40 40" width="32" height="32" fill="none"><rect x="6" y="7" width="12" height="11" rx="2.5" fill="var(--signal)"/><rect x="22" y="7" width="12" height="11" rx="2.5" stroke="currentColor" stroke-width="2.4"/><rect x="6" y="22" width="12" height="11" rx="2.5" stroke="currentColor" stroke-width="2.4"/><rect x="22" y="22" width="12" height="11" rx="2.5" stroke="currentColor" stroke-width="2.4"/></svg>
+    <span><b>À mon initiative</b><small>Rôle propre infirmier et prévention des infections</small></span>
+  </a>
+  <nav class="topnav" aria-label="Navigation principale">
+    <button class="nav" data-view="home">Situations</button>
+    <button class="nav" data-view="memo">Qui fait quoi ?</button>
+    <button class="nav" data-view="guide">Animer</button>
+    <button class="nav" data-view="sources">Sources</button>
+    <button class="quiet" id="theme" aria-label="Basculer le thème">Sombre</button>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer>
+  <p>Prototype pédagogique v0.1 · novembre 2026 · Cas fictifs. Lecture pédagogique des textes 2025-2026, à valider par l'EOH et la direction des soins ; le protocole local prévaut.</p>
+  <p>Progression conservée uniquement tant que la page reste ouverte. Aucun compte, aucun stockage.</p>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+</body>
+</html>
