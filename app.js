@@ -72,11 +72,11 @@
           <p class="eyebrow">Serious game · infirmiers des services</p>
           <h1>À mon initiative</h1>
           <p class="lede">Ce que vous pouvez faire seul pour prévenir une infection, et ce qui demande une prescription.</p>
-          <p>12 situations, ${allActions} actions à trier. Pour chacune : je le fais de ma propre initiative, sur prescription ou protocole, je le confie à l'aide-soignant, ou je ne le fais pas. Le jeu s'appuie sur le nouveau cadre infirmier en vigueur depuis juin 2026.</p>
+          <p>12 situations, ${allActions} actions à trier. Pour chacune, choisissez : je peux le faire en autonomie, je dois avoir une prescription médicale avant d'agir, je peux déléguer à un ASD, ou je ne fais pas. Le jeu s'appuie sur le nouveau cadre infirmier en vigueur depuis juin 2026.</p>
           <div class="row"><button class="btn big" data-act="start" data-m="${firstOpen()}">Commencer la prise de poste</button><button class="btn ghost" data-view="memo">Qui fait quoi ?</button></div>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <div class="on"><b>A</b>J'initie</div><div><b>P</b>Prescription</div><div><b>AS</b>Je confie</div><div><b>X</b>Je ne fais pas</div>
+          <div class="on"><b>1</b>En autonomie</div><div><b>2</b>Prescription médicale</div><div><b>3</b>Délégation à l'ASD</div><div><b>4</b>Je ne fais pas</div>
         </div>
       </section>
       ${colsKey()}
@@ -196,7 +196,7 @@
       return `<tr><td><button class="link" data-act="open" data-m="${id}" data-s="${s}">${esc(S.title)}</button><small>${esc(S.tag)}</small></td><td class="pills">${cells}</td></tr>`;
     }).join("");
     const risks = [];
-    M.situations.forEach((S, s) => S.actions.forEach((a, i) => { if (kindAt(id, s, i) === "risk") risks.push(`<li><b>${esc(S.tag)} :</b> ${esc(a.t)} (${a.ok.map((c) => esc(COLS[c].long).toLowerCase()).join(" ou ")})</li>`); }));
+    M.situations.forEach((S, s) => S.actions.forEach((a, i) => { if (kindAt(id, s, i) === "risk") risks.push(`<li><b>${esc(S.tag)} :</b> ${esc(a.t)} (${a.ok.map((c) => esc(COLS[c].long.charAt(0).toLowerCase() + COLS[c].long.slice(1))).join(" ou ")})</li>`); }));
     const others = MODULES.filter((x) => !modDone(x.id) && x.id !== id);
     const msg = t.risk > 0 ? "Au moins une barrière n'aurait pas été posée à temps. Reprenez les points ci-dessous."
       : t.delay > 0 ? "Aucun risque de transmission, mais vous avez attendu une prescription alors que vous aviez la main."

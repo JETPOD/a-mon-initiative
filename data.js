@@ -23,10 +23,10 @@ const SOURCES = {
 
 /* Les quatre colonnes de tri */
 const COLS = {
-  A: { label: "J'initie", long: "Je le fais de ma propre initiative", hint: "Rôle propre, y compris la prescription infirmière" },
-  P: { label: "Prescription", long: "Sur prescription ou protocole médical", hint: "Prescription écrite ou protocole daté et signé" },
-  AS: { label: "Je confie", long: "Je le confie à l'aide-soignant", hint: "Sous ma responsabilité, actes listés" },
-  X: { label: "Je ne fais pas", long: "Je ne le fais pas", hint: "Inutile, inadapté ou hors du champ infirmier" }
+  A: { label: "Je peux le faire en autonomie", long: "Je peux le faire en autonomie", hint: "Rôle propre, y compris la prescription infirmière" },
+  P: { label: "Je dois avoir une prescription médicale avant d'agir", long: "Je dois avoir une prescription médicale avant d'agir", hint: "Prescription écrite, ou protocole médical daté et signé" },
+  AS: { label: "Je peux déléguer à un ASD", long: "Je peux déléguer à un ASD", hint: "Aide-soignant diplômé, sous ma responsabilité, actes listés" },
+  X: { label: "Je ne fais pas", long: "Je ne fais pas", hint: "Inutile, inadapté ou hors du champ infirmier" }
 };
 
 const KINDS = {
@@ -350,7 +350,7 @@ const MODULES = [
 
 /* Aide-mémoire « Qui fait quoi » */
 const MEMO = [
-  { group: "J'initie (rôle propre et prescription infirmière)", col: "A", rows: [
+  { group: "Je peux le faire en autonomie (rôle propre et prescription infirmière)", col: "A", rows: [
     ["Précautions complémentaires", "Mise en place dès la suspicion (contact, C. difficile, gouttelettes, air), dans le cadre de la procédure de l'établissement. Lecture proposée : le texte de 2026 ne les cite pas nommément ; elles relèvent du plan de prévention infirmier.", ["arr_actes", "sf2h_pcc", "sf2h_resp"]],
     ["Sondes", "Changement et retrait de sondes vésicales, rectales, gastriques et à oxygène (la pose reste sur prescription).", ["arr_actes"]],
     ["Surveillance", "Cathéters, sondes, drains, plaies, perfusions ; lecture des résultats biologiques et alerte du médecin.", ["arr_actes"]],
@@ -359,12 +359,12 @@ const MEMO = [
     ["Vaccination", "Prescription et administration des vaccins du calendrier dès 11 ans (déclaration à l'Ordre), grippe dès 11 ans, COVID-19 dès 5 ans.", ["arr_actes", "arr_presc"]],
     ["Prévention et éducation", "Plan de prévention, éducation du patient et des proches, évaluation d'une situation collective, rédaction de protocoles de soins infirmiers.", ["arr_actes", "decret"]]
   ] },
-  { group: "Sur prescription ou protocole médical", col: "P", rows: [
+  { group: "Je dois avoir une prescription médicale avant d'agir (ou un protocole médical signé)", col: "P", rows: [
     ["Prélèvements microbiologiques", "Selles (C. difficile), expectorations, écouvillons cutanés et muqueux (dépistage BHRe, PCR respiratoire), hémocultures.", ["arr_actes"]],
     ["Cathéters", "Pose et retrait d'un cathéter court ; retrait de midline ; retrait de cathéter central (médecin pouvant intervenir à tout moment).", ["arr_actes"]],
     ["Le levier du protocole", "Un protocole écrit, qualitatif et quantitatif, daté et signé par un médecin vaut prescription (R. 4311-6, 2°). Il permet d'agir la nuit sans attendre : dépistage à l'admission, retrait du CVP sur signes locaux, recherche de C. difficile.", ["decret"]]
   ] },
-  { group: "Je confie à l'aide-soignant, sous ma responsabilité", col: "AS", rows: [
+  { group: "Je peux déléguer à un ASD, sous ma responsabilité", col: "AS", rows: [
     ["Recueils", "Échantillons biologiques non invasifs (selles, urines) ; recueil aseptique d'urines en urgence, sauf prélèvement sur sonde pour examen microbiologique.", ["arr_actes"]],
     ["Environnement", "Entretien de l'environnement et prévention des IAS ; participation à la désinfection des dispositifs médicaux ; vidange des dispositifs de recueil.", ["arr_actes"]],
     ["Repérage", "Parasitoses externes, anomalies liées aux cathéters, sondes et drains ; surveillance de la personne en chambre d'isolement.", ["arr_actes"]]

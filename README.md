@@ -4,9 +4,9 @@ Serious game d'hygiène hospitalière pour les infirmiers des services : rôle p
 
 12 situations fictives réparties en 3 parcours (prise de poste du matin, gestes et dispositifs, nuit et organisation), 60 actions à trier en quatre colonnes :
 
-- **J'initie** : rôle propre, y compris la prescription infirmière ;
-- **Prescription** : sur prescription ou protocole médical écrit, daté et signé ;
-- **Je confie** : à l'aide-soignant, sous la responsabilité de l'infirmier ;
+- **Je peux le faire en autonomie** : rôle propre, y compris la prescription infirmière ;
+- **Je dois avoir une prescription médicale avant d'agir** : prescription écrite, ou protocole médical daté et signé ;
+- **Je peux déléguer à un ASD** : aide-soignant diplômé, sous la responsabilité de l'infirmier ;
 - **Je ne fais pas** : acte inutile, inadapté ou hors du champ infirmier.
 
 Chaque réponse est classée : bon réflexe, risque de transmission (erreur critique), vous aviez la main (attente inutile d'une prescription), hors de votre cadre, acte inutile, action oubliée.
