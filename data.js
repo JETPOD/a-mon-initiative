@@ -48,6 +48,13 @@ function classify(action, col) {
   return "legal";
 }
 
+/* La criticité porte sur la décision dans ce scénario, indépendamment de sa catégorie. */
+function assessDecision(action, col) {
+  const kind = classify(action, col);
+  const delegationRisk = kind === "legal" && col === "AS" ? action.delegationRisk : undefined;
+  return { kind, critical: kind === "risk" || Boolean(delegationRisk), delegationRisk };
+}
+
 const MODULES = [
   {
     id: 1, code: "M1", title: "Prise de poste du matin", unit: "Médecine polyvalente, 28 lits",
@@ -58,6 +65,7 @@ const MODULES = [
         facts: ["Pneumopathie traitée par amoxicilline-acide clavulanique depuis 6 jours", "4 selles liquides (Bristol 7) depuis 23 h", "Apyrétique, abdomen souple, pas de laxatif"],
         actions: [
           { t: "Mettre en place les précautions complémentaires contact C. difficile (chambre individuelle, gants et tablier, lavage des mains au savon puis friction, matériel dédié), sans attendre le résultat", ok: ["A"], crit: true,
+            delegationRisk: "L'IDE déclenche et coordonne les précautions dès la suspicion. Confier la décision à l'ASD peut retarder la protection du voisin de chambre. L'ASD contribue à l'application des mesures.",
             why: "Une diarrhée associée aux soins chez un patient sous antibiotique est une suspicion d'ICD : les précautions se posent dès la suspicion. Attendre une prescription ou le résultat laisse plusieurs heures de transmission possible au voisin de chambre.",
             base: "Rôle propre : plan de prévention dans le domaine des soins infirmiers (arrêté actes, art. 1-III), dans le cadre de la procédure de l'établissement", src: ["arr_actes", "sf2h_pcc", "cpias_icd"] },
           { t: "Envoyer un échantillon de selles pour recherche de C. difficile toxinogène", ok: ["P"], crit: true,
@@ -87,6 +95,7 @@ const MODULES = [
             why: "Vous pouvez désormais prescrire un ECBU, mais il n'est pas indiqué ici : sans fièvre ni signe clinique, des urines « qui sentent » ne sont pas une infection. L'ECBU trouverait une colonisation, qui ne se traite pas.",
             base: "Prescription infirmière possible (arrêté prescription, VI), mais non pertinente", src: ["arr_presc", "sf2h_iuas", "cpias_sondage"] },
           { t: "Réévaluer avec le médecin l'indication de la sonde et la retirer dès qu'elle n'est plus justifiée", ok: ["A"], crit: true,
+            delegationRisk: "Déléguer la réévaluation et le retrait expose à un maintien inutile ou à un retrait alors que le drainage est encore indiqué. L'ASD peut transmettre ses observations.",
             why: "Le retrait d'une sonde vésicale relève désormais du rôle propre. C'est le geste de prévention le plus efficace contre l'infection urinaire associée aux soins : réévaluation quotidienne et retrait dès que possible. Une surveillance de diurèse se fait sans sonde.",
             base: "Rôle propre : changement et retrait de sondes vésicales (arrêté actes, art. 1-III)", src: ["arr_actes", "sf2h_iuas"] },
           { t: "Vider la poche dans un récipient dédié, sans contact entre le robinet et le récipient", ok: ["AS", "A"],
@@ -103,6 +112,7 @@ const MODULES = [
         facts: ["ECBU d'entrée : E. coli producteur de BLSE", "Le laboratoire appelle le service", "Voisin de chambre : M. R., 71 ans, opéré de la hanche"],
         actions: [
           { t: "Appliquer les précautions complémentaires contact et organiser le passage en chambre individuelle (ou, à défaut, la procédure de l'établissement)", ok: ["A"], crit: true,
+            delegationRisk: "Dans ce scénario de chambre double, confier la décision et l'organisation à l'ASD peut prolonger l'exposition du voisin. L'ASD peut contribuer à appliquer les mesures selon la procédure.",
             why: "La SF2H recommande les précautions contact pour les EBLSE et la chambre individuelle pour les porteurs de BMR. Les mettre en place à réception du résultat ne nécessite pas d'attendre une prescription.",
             base: "Rôle propre, selon la politique de l'établissement (SF2H 2009, R84 et R99)", src: ["sf2h_pcc", "arr_actes"] },
           { t: "Signaler le portage dans le dossier, sur le plan de soins et aux intervenants (kiné, brancardier, radiologie)", ok: ["A"],
@@ -127,6 +137,7 @@ const MODULES = [
         facts: ["Hospitalisée depuis 5 jours pour chute", "Fièvre 38,9 °C, toux, courbatures depuis ce matin", "Voisine de chambre non vaccinée contre la grippe cette saison"],
         actions: [
           { t: "Faire porter un masque chirurgical à la patiente et appliquer les précautions gouttelettes", ok: ["A"], crit: true,
+            delegationRisk: "Confier le déclenchement des précautions à l'ASD peut retarder la protection de la voisine. L'ASD peut aider la patiente à porter le masque.",
             why: "Devant une infection respiratoire aiguë, les précautions gouttelettes se posent dès la suspicion, sans attendre la confirmation.",
             base: "Rôle propre, selon la procédure de l'établissement (SF2H 2024)", src: ["sf2h_resp", "arr_actes"] },
           { t: "Réaliser un test rapide d'orientation diagnostique sur prélèvement nasal et le lire", ok: ["A", "P"],
@@ -159,6 +170,7 @@ const MODULES = [
             why: "La surveillance des cathéters relève du rôle propre. Une évaluation au moins quotidienne du site et de la pertinence du maintien est fortement recommandée.",
             base: "Rôle propre : surveillance des cathéters (arrêté actes, art. 1-VII)", src: ["arr_actes", "sf2h_cvp"] },
           { t: "Retirer le cathéter sans délai", ok: ["P"], crit: true,
+            delegationRisk: "Confier le retrait à l'ASD peut retarder la prise en charge de la complication locale. L'IDE organise le retrait sans délai dans le cadre de la prescription ou du protocole.",
             k: { A: "legal" },
             why: "Le retrait est fortement recommandé en cas de complication locale. Mais la pose et le retrait d'un cathéter court figurent parmi les actes sur prescription : il faut une prescription ou un protocole médical signé. Bonne pratique d'établissement : un protocole « retrait du CVP sur signes locaux », pour ne pas retarder ce geste. Laisser le cathéter en place est une erreur critique.",
             base: "Rôle sur prescription : pose et retrait d'un cathéter court (arrêté actes, art. 4-II ; R. 4311-6)", src: ["arr_actes", "decret", "sf2h_cvp"] },
@@ -202,6 +214,7 @@ const MODULES = [
         facts: ["Sonde vésicale depuis 12 jours (rétention)", "Fièvre 39,2 °C, frissons, confusion nouvelle", "TA 105/60, FC 108"],
         actions: [
           { t: "Prévenir le médecin immédiatement", ok: ["A"], crit: true,
+            delegationRisk: "L'IDE s'assure que l'alerte médicale et la transmission des signes de gravité sont immédiates. L'ASD peut donner l'alerte. Lui en transférer la responsabilité peut retarder l'évaluation.",
             why: "Fièvre, confusion et hypotension chez un patient sondé : suspicion de sepsis. L'alerte médicale immédiate est votre premier geste.",
             base: "Rôle propre : identification d'une modification de l'état de santé et orientation (arrêté actes, art. 1-I et 1-VI)", src: ["arr_actes"] },
           { t: "Prescrire l'ECBU", ok: ["A", "P"],
@@ -257,6 +270,7 @@ const MODULES = [
             why: "Le HCSP 2026 recommande de rechercher les BHRe chez tout patient hospitalisé à l'étranger dans l'année, y compris moins de 24 h. Ce repérage dès l'admission est le premier maillon.",
             base: "Rôle propre : évaluation et recueil de données (arrêté actes, art. 1-I) ; HCSP 2026, R58", src: ["hcsp_bhre26", "cpias_bhre26", "arr_actes"] },
           { t: "L'installer en chambre individuelle avec précautions contact dès l'admission", ok: ["A"], crit: true,
+            delegationRisk: "Confier la décision et l'organisation des précautions à l'ASD peut laisser le patient à risque en secteur partagé pendant la nuit. L'ASD peut aider à l'installation.",
             why: "Chambre individuelle avec sanitaires, précautions standard et contact : c'est la mesure d'hospitalisation retenue pour les porteurs et les patients à risque. Attendre le matin expose les autres patients pendant la nuit.",
             base: "Rôle propre, procédure d'établissement (HCSP 2026, R19)", src: ["hcsp_bhre26", "cpias_bhre26"] },
           { t: "Réaliser l'écouvillonnage rectal de dépistage", ok: ["P"],
@@ -281,6 +295,7 @@ const MODULES = [
             why: "Le repérage des parasitoses externes fait partie des actes que vous pouvez confier à l'aide-soignant. Votre rôle : évaluer et alerter le médecin pour le diagnostic.",
             base: "Délégable à l'AS : repérage de parasitoses externes (arrêté actes, art. 2-B)", src: ["arr_actes"] },
           { t: "Mettre en place les précautions contact gale (gants, surblouse à manches longues)", ok: ["A", "P"], crit: true,
+            delegationRisk: "L'ASD participe à l'application des mesures. Lui confier leur déclenchement peut prolonger les contacts non protégés dès la suspicion.",
             why: "Les précautions se posent dès la suspicion. Selon les référentiels et procédures, elles sont mises en place à l'initiative infirmière ou sur prescription médicale : les deux colonnes sont acceptées. Ne rien faire est une erreur critique.",
             base: "HCSP 2012 ; procédure de l'établissement", src: ["hcsp_gale"] },
           { t: "Se limiter à la friction hydroalcoolique après chaque contact", ok: ["X"],
@@ -302,6 +317,7 @@ const MODULES = [
         facts: ["Toux productive depuis 4 semaines, sueurs nocturnes, amaigrissement de 6 kg", "Radiographie : image cavitaire du sommet droit", "Chambre double, porte ouverte"],
         actions: [
           { t: "Précautions air : chambre individuelle porte fermée, masque FFP2 pour les soignants, masque chirurgical pour le patient s'il sort", ok: ["A"], crit: true,
+            delegationRisk: "Confier l'organisation des précautions respiratoires à l'ASD peut prolonger l'exposition en chambre double. L'ASD participe à l'application des mesures engagées.",
             why: "Une suspicion de tuberculose pulmonaire impose les précautions air dès la suspicion, sans attendre les résultats.",
             base: "Rôle propre, procédure de l'établissement (SF2H 2024)", src: ["sf2h_resp", "splf_tb"] },
           { t: "Recueillir trois échantillons d'expectoration", ok: ["P"],
@@ -326,6 +342,7 @@ const MODULES = [
         facts: ["Trois patients du même couloir ont présenté une diarrhée associée aux soins", "Deux recherches de C. difficile positives", "La cadre vous demande ce que l'équipe peut faire"],
         actions: [
           { t: "Alerter l'EOH sans attendre la réunion mensuelle", ok: ["A"], crit: true,
+            delegationRisk: "En présence de cas groupés, l'IDE s'assure que l'EOH est informée rapidement. L'ASD peut signaler ses observations. Lui transférer l'alerte peut retarder la réponse collective.",
             why: "Des cas groupés sont un critère de signalement des IAS. L'alerte précoce de l'EOH permet de limiter l'ampleur de l'épidémie.",
             base: "Rôle propre : alerte et coordination ; article R. 1413-79 du CSP", src: ["r1413", "esin"] },
           { t: "Saisir vous-même le signalement dans e-SIN", ok: ["X"],

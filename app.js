@@ -23,11 +23,19 @@
   const sitDone = (m, s) => !!state.done[key(m, s)];
   const modDone = (m) => mod(m).situations.every((_, s) => sitDone(m, s));
   const modStarted = (m) => mod(m).situations.some((_, s) => sitDone(m, s) || state.draft[key(m, s)]);
-  const kindAt = (m, s, i) => { const d = state.done[key(m, s)]; return d ? classify(mod(m).situations[s].actions[i], d[i]) : null; };
+  const decisionAt = (m, s, i) => {
+    const done = state.done[key(m, s)];
+    return done ? assessDecision(mod(m).situations[s].actions[i], done[i]) : null;
+  };
   const totalActions = (m) => mod(m).situations.reduce((n, S) => n + S.actions.length, 0);
   const tally = (m) => {
-    const t = { ok: 0, risk: 0, legal: 0, delay: 0, excess: 0, omit: 0, n: 0 };
-    mod(m).situations.forEach((S, s) => S.actions.forEach((_, i) => { const k = kindAt(m, s, i); if (k) { t[k]++; t.n++; } }));
+    const t = { ok: 0, risk: 0, legal: 0, delay: 0, excess: 0, omit: 0, critical: 0 };
+    mod(m).situations.forEach((S, s) => S.actions.forEach((_, i) => {
+      const decision = decisionAt(m, s, i);
+      if (!decision) return;
+      t[decision.kind]++;
+      if (decision.critical) t.critical++;
+    }));
     return t;
   };
   const allActions = MODULES.reduce((n, M) => n + totalActions(M.id), 0);
@@ -80,12 +88,12 @@
         </div>
       </section>
       ${colsKey()}
-      <h2 class="sec">Six façons de se tromper, une seule critique</h2>
+      <h2 class="sec">Classement des réponses et erreurs critiques</h2>
       <section class="legend" aria-label="Classement des réponses">
         <div class="lg ok"><b>${KINDS.ok.label}</b><span>Bonne colonne</span></div>
         <div class="lg risk"><b>${KINDS.risk.label}</b><span>Erreur critique : barrière non posée ou retardée</span></div>
         <div class="lg delay"><b>${KINDS.delay.label}</b><span>Vous attendiez une prescription inutile</span></div>
-        <div class="lg legal"><b>${KINDS.legal.label}</b><span>Acte hors de votre champ ou non délégable</span></div>
+        <div class="lg legal"><b>${KINDS.legal.label}</b><span>Acte hors de votre champ ou non délégable. Certaines délégations inadaptées sont aussi critiques.</span></div>
         <div class="lg excess"><b>${KINDS.excess.label}</b><span>Examen ou geste sans indication</span></div>
         <div class="lg omit"><b>${KINDS.omit.label}</b><span>Action utile écartée</span></div>
       </section>
@@ -115,7 +123,8 @@
     const acts = orderOf(m, s).map((i, n) => {
       const a = S.actions[i];
       const chosen = done ? done[i] : draft[i];
-      const kind = done ? classify(a, chosen) : null;
+      const decision = done ? assessDecision(a, chosen) : null;
+      const kind = decision?.kind;
       const btns = COLKEYS.map((c) => {
         const cls = [`c${c}`];
         if (done && c !== chosen) cls.push(a.ok.includes(c) ? "expect" : "dim");
@@ -123,6 +132,7 @@
       }).join("");
       const fb = done ? `<div class="fb k-${kind}"><div class="badge k-${kind}">${KINDS[kind].label}</div>
           ${kind !== "ok" ? `<p><b>Attendu :</b> ${a.ok.map((c) => esc(COLS[c].long)).join(" ou ")}.</p>` : ""}
+          ${decision.delegationRisk ? `<p><b>Erreur critique :</b> ${esc(decision.delegationRisk)}</p>` : ""}
           <p>${esc(a.why)}</p><p class="base"><b>Cadre :</b> ${esc(a.base)}</p>${srcList(a.src)}</div>` : "";
       return `<article class="act${done ? ` k-${kind}` : ""}" id="a${i}">
         <span class="qn">Action ${n + 1}/${S.actions.length}</span>
@@ -192,13 +202,19 @@
   function report(id) {
     const M = mod(id), t = tally(id), tot = totalActions(id);
     const rows = M.situations.map((S, s) => {
-      const cells = orderOf(id, s).map((i) => { const k = kindAt(id, s, i); return `<span class="pill k-${k || "none"}" title="${k ? KINDS[k].label : "Non traité"}">${k ? KINDS[k].short : "·"}</span>`; }).join("");
+      const cells = orderOf(id, s).map((i) => { const k = decisionAt(id, s, i)?.kind; return `<span class="pill k-${k || "none"}" title="${k ? KINDS[k].label : "Non traité"}">${k ? KINDS[k].short : "·"}</span>`; }).join("");
       return `<tr><td><button class="link" data-act="open" data-m="${id}" data-s="${s}">${esc(S.title)}</button><small>${esc(S.tag)}</small></td><td class="pills">${cells}</td></tr>`;
     }).join("");
     const risks = [];
-    M.situations.forEach((S, s) => S.actions.forEach((a, i) => { if (kindAt(id, s, i) === "risk") risks.push(`<li><b>${esc(S.tag)} :</b> ${esc(a.t)} (${a.ok.map((c) => esc(COLS[c].long.charAt(0).toLowerCase() + COLS[c].long.slice(1))).join(" ou ")})</li>`); }));
+    M.situations.forEach((S, s) => S.actions.forEach((a, i) => {
+      const decision = decisionAt(id, s, i);
+      if (!decision?.critical) return;
+      const expected = a.ok.map((c) => esc(COLS[c].long.charAt(0).toLowerCase() + COLS[c].long.slice(1))).join(" ou ");
+      const detail = decision.delegationRisk ? ` <strong>Délégation à risque :</strong> ${esc(decision.delegationRisk)}` : "";
+      risks.push(`<li><b>${esc(S.tag)} :</b> ${esc(a.t)} (${expected})${detail}</li>`);
+    }));
     const others = MODULES.filter((x) => !modDone(x.id) && x.id !== id);
-    const msg = t.risk > 0 ? "Au moins une barrière n'aurait pas été posée à temps. Reprenez les points ci-dessous."
+    const msg = t.critical > 0 ? "Au moins une décision critique aurait compromis la sécurité. Reprenez les points ci-dessous."
       : t.delay > 0 ? "Aucun risque de transmission, mais vous avez attendu une prescription alors que vous aviez la main."
       : t.legal > 0 ? "Aucun risque de transmission. Quelques actes sortaient de votre cadre : revoyez le mémo « Qui fait quoi ? »."
       : "Aucun risque de transmission, et vous connaissez bien votre champ d'initiative.";
@@ -217,7 +233,7 @@
           <div class="kpi omit"><b>${t.omit}</b><span>${KINDS.omit.label}</span></div>
         </div>
         <table class="rtable"><thead><tr><th>Situation</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>
-        ${risks.length ? `<div class="alert"><h3>Erreurs critiques à reprendre</h3><ul>${risks.join("")}</ul></div>` : ""}
+        ${risks.length ? `<div class="alert"><h3>Erreurs critiques à reprendre (${t.critical})</h3><ul>${risks.join("")}</ul></div>` : ""}
         <p class="muted small">Score pédagogique, sans valeur d'évaluation des compétences. L'attestation indique seulement le palier atteint. Aucune réponse ni aucun nom n'est enregistré ou transmis.</p>
         <div class="row noprint">
           ${others.length ? `<button class="btn" data-act="start" data-m="${others[0].id}">Parcours suivant : ${esc(others[0].title)}</button>` : ""}
@@ -301,7 +317,7 @@
     else if (a === "next") next();
     else if (a === "open") openSit(+b.dataset.m, +b.dataset.s);
     else if (a === "print") window.print();
-    else if (a === "attest") { const m = +b.dataset.m, M = mod(m), t = tally(m); window.SGAttestation && window.SGAttestation.open({ jeu: "À mon initiative", module: `module ${M.code} : ${M.title}`, code: "AMI", color: "#1b6f6a", ratio: t.ok / totalActions(m), critical: t.risk }); }
+    else if (a === "attest") { const m = +b.dataset.m, M = mod(m), t = tally(m); window.SGAttestation && window.SGAttestation.open({ jeu: "À mon initiative", module: `module ${M.code} : ${M.title}`, code: "AMI", color: "#1b6f6a", ratio: t.ok / totalActions(m), critical: t.critical }); }
   });
   $("#brand").addEventListener("click", (e) => { e.preventDefault(); home(); });
   home();
